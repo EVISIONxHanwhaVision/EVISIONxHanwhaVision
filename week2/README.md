@@ -33,7 +33,7 @@ Qt 설치에 생각보다 시간이 걸리니 먼저 해 두세요. 참고: [[Qt
 | 계좌 관리 | [week2/hyeseon](hyeseon) | [실행](https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/week2/hyeseon/) |
 | 고객 관리 | week2/seongeun | [실행](https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/week2/seongeun/) |
 | 미니 게임 | week2/soojin | [실행](https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/week2/soojin/) |
-| 일정 관리 | 자유롭게! | |
+| 일정 관리 | [week2/chohyun](chohyun) | [실행](https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/week2-qt/chohyun/) |
 
 처음부터 시작한다면 [`assignments/_template/qt-cmake`](../assignments/_template/qt-cmake) 를 복사해서 쓰면 됩니다.
 
