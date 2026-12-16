@@ -65,6 +65,9 @@ def copy_build(dist: Path, work: Path, target: str) -> None:
 
 
 def build_index(work: Path) -> None:
+    page = work / "index.html"
+    if page.is_file() and "Evision-HV 과제 제출 목록" not in page.read_text(encoding="utf-8"):
+        return
     weeks: dict[str, list[tuple[str, dict]]] = {}
     for meta_file in sorted(work.glob("week*/*/deploy.json")):
         week, name = meta_file.parent.parent.name, meta_file.parent.name
