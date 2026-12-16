@@ -214,7 +214,7 @@ const ROSTER=`연수진=soojin
 임유진=limyujin
 장혜원=hyewon
 조해인=haein`;
-const DEF={owner:'EVISIONxHanwhaVision',repo:'EVISIONxHanwhaVision',token:'',interval:180,app:'https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/{week}/{name}/',roster:ROSTER};
+const DEF={owner:'EVISIONxHanwhaVision',repo:'EVISIONxHanwhaVision',token:'',interval:300,app:'https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/{week}/{name}/',roster:ROSTER};
 let cfg={...DEF};
 try{localStorage.removeItem('evm-cfg')}catch(e){}
 let tab='',items=[],sample=false,next=0,timer=null,warn='';
@@ -265,9 +265,33 @@ function demo(){
 async function load(){
   warn='';
   try{
-    const [br,runs]=await Promise.all([gh('/branches?per_page=100'),gh('/actions/runs?per_page=100')]);
+    const [br,runs,tree,pages]=await Promise.all([gh('/branches?per_page=100'),gh('/actions/runs?per_page=100'),gh('/git/trees/main?recursive=1').catch(()=>({tree:[]})),gh('/git/trees/gh-pages?recursive=1').catch(()=>({tree:[]}))]);
     const last={};for(const r of runs.workflow_runs||[]){if(!last[r.head_branch])last[r.head_branch]=r}
-    items=br.map(b=>b.name).filter(n=>BR.test(n)).map(n=>{const [,week,name]=n.match(BR),run=last[n];return{week,name,branch:n,st:state(run),time:run?new Date(run.created_at):null,log:run?run.html_url:null}});
+    const live=new Set(br.map(b=>b.name).filter(n=>BR.test(n)));
+    // 1순위: gh-pages 배포 기록(주차/이름/deploy.json) — 검사 3개 통과 후에만 생기고 브랜치를 지워도 남는다
+    const dep={};
+    for(const t of pages.tree||[]){const m=t.path.match(/^(week\d+-[A-Za-z0-9-]+)\/([A-Za-z0-9_-]+)\/deploy\.json$/);if(m)dep[m[1]+'/'+m[2]]=null}
+    const pbase=cfg.app.split('{week}')[0];
+    await Promise.all(Object.keys(dep).map(async k=>{try{const j=await (await fetch(pbase+k+'/deploy.json',{cache:'no-store'})).json();const d=new Date((j.updated||'').replace(' KST','+09:00').replace(' ','T'));dep[k]={time:isNaN(d)?null:d,commit:j.commit||''}}catch(e){dep[k]={time:null}}}));
+    // 2순위: main에 병합된 폴더(week2/이름/, 예전 assignments/주차/이름/)
+    const label={};for(const n of [...live,...Object.keys(last),...Object.keys(dep)]){const m=n.match(BR);if(m)label[parseInt(m[1].slice(4))]=m[1]}
+    const merged=new Set(),mpath={};
+    for(const t of tree.tree||[]){
+      let m=t.path.match(/^week(\d+)\/([A-Za-z0-9_-]+)\/CMakeLists\.txt$/),wk,nm;
+      if(m){wk=label[+m[1]]||'week'+m[1];nm=m[2]}
+      else if((m=t.path.match(/^assignments\/(week\d+-[A-Za-z0-9-]+)\/([A-Za-z0-9_-]+)\/CMakeLists\.txt$/))){wk=m[1];nm=m[2]}
+      else continue;
+      if(/^(_|template|example|sample)/i.test(nm))continue;
+      const key=wk+'/'+nm;merged.add(key);mpath[key]=t.path.replace(/\/CMakeLists\.txt$/,'');
+    }
+    items=[...new Set([...live,...merged,...Object.keys(dep)])].filter(n=>BR.test(n)).map(n=>{
+      const [,week,name]=n.match(BR),run=last[n],d=dep[n],rt=run?new Date(run.created_at):null;
+      // 배포 이후 새로 push해서 검사 중이거나 실패했으면 그 상태를 먼저 보여 준다
+      let st,time;
+      if(d&&!(rt&&d.time&&rt>d.time&&state(run)!=='ok')){st='ok';time=d.time||rt}
+      else{st=run?state(run):(merged.has(n)?'ok':'none');time=rt}
+      return{week,name,branch:n,inMain:merged.has(n),deployed:!!d,path:mpath[n],onBranch:live.has(n),st,time,log:run?run.html_url:null};
+    });
     sample=false;
   }catch(e){
     if(e.status===403||e.status===429){warn=`요청 한도 초과, ${e.reset?stamp(new Date(e.reset*1000)):'잠시 뒤'} 이후 재시도`;if(!items.length){items=demo();sample=true}}
@@ -316,14 +340,14 @@ function render(){
   list.sort((a,b)=>so==='new'?(b.time||0)-(a.time||0):so==='state'?(ord[a.st]-ord[b.st])||nm(a).localeCompare(nm(b),'ko'):(wn(a.week)-wn(b.week))||nm(a).localeCompare(nm(b),'ko'));
 
   const L={ok:'통과',bad:'실패',run:'검사 중',none:'기록 없음',miss:'미제출'};
-  const tree=i=>`${base()}/tree/${i.branch}/assignments/${i.week}/${i.name}`;
+  const tree=i=>i.onBranch?`${base()}/tree/${i.branch}/week${wn(i.week)}/${i.name}`:`${base()}/tree/main/${i.path||'week'+wn(i.week)+'/'+i.name}`;
   const href=i=>cfg.app?cfg.app.replace('{week}',encodeURIComponent(i.week)).replace('{name}',encodeURIComponent(i.name)):tree(i);
   $('#grid').innerHTML=list.length?list.map((i,k)=>{
     const m=i.st==='miss',no=i.no||k+1;
     return `<article class="card${m?' miss':''}${fresh(i)?' fresh':''}">
       ${m?'':`<a class="cover" href="${esc(href(i))}" target="_blank" rel="noopener" aria-label="${esc(nm(i))} ${esc(i.week)} 열기"></a>`}
       <div class="ch"><span>CH ${String(no).padStart(2,'0')}</span><em>${i.time?esc(stamp(i.time)):'—'}</em></div>
-      <div class="nm"><b>${esc(nm(i))}</b><small>${esc(i.kor?i.name:'명단에 없는 브랜치')} · ${esc(i.week)}</small></div>
+      <div class="nm"><b>${esc(nm(i))}</b><small>${esc(i.kor?i.name:'명단에 없는 브랜치')} · ${esc(i.week)}${i.deployed?' · 배포됨':''}${i.inMain?' · main 반영':''}</small></div>
       <div class="ft"><span class="st ${i.st}"><i class="dot"></i>${L[i.st]}</span>${i.log?`<a class="log" href="${esc(i.log)}" target="_blank" rel="noopener">${i.time?esc(ago(i.time)):'로그'}</a>`:`<span class="ago">${i.time?esc(ago(i.time)):''}</span>`}</div>
     </article>`}).join(''):`<div class="empty">${q?'검색한 이름이 없어요.':'아직 제출된 과제가 없어요.'}</div>`;
   $('#note').textContent=`${list.length}개 채널 표시 중${sample?' · 샘플 데이터':''}${warn?' · '+warn:''}`;
