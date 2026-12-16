@@ -41,13 +41,13 @@ jobs:
             echo "::error::브랜치 이름 '$BRANCH' 이(가) 규칙에 맞지 않습니다. '주차폴더/이름' 형식으로 만들어 주세요. 예) week2-qt/hyeseon"
             exit 1
           fi
-          DIR="assignments/$BRANCH"
+           DIR="${BRANCH/-qt/}"
           if [ ! -f "$DIR/CMakeLists.txt" ]; then
             echo "::error::$DIR/CMakeLists.txt 가 없습니다. 본인 폴더에 CMake 프로젝트를 넣었는지 확인해 주세요."
             exit 1
           fi
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "target=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "target=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: 본인 폴더 밖을 수정했는지 확인
         env:
