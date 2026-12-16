@@ -36,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent)
     , m_table(new QTableWidget(0, 4))
 {
     setWindowTitle(tr("일정관리"));
+    m_calendar->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);  // 주차 번호 숨김
     m_startEdit->setCalendarPopup(true);
     m_startEdit->setDisplayFormat(kDateTimeFormat);
     m_titleEdit->setPlaceholderText(tr("예) 스터디 회의"));
@@ -99,11 +100,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &MainWindow::onRowSelected);
 
-    // 처음 열었을 때 빈 화면이 아니도록 예시 일정 몇 개
-    const QDate today = QDate::currentDate();
-    m_store.addSchedule(tr("Qt 과제 마감"), QDateTime(today.addDays(2), QTime(23, 59)), tr("Actions 통과 확인"));
-    m_store.addSchedule(tr("PM 회의"), QDateTime(today, QTime(20, 0)), tr("4주차 일정 논의"));
-    m_store.addSchedule(tr("리눅스 스터디"), QDateTime(today.addDays(7), QTime(19, 30)), QString());
+    m_store.addSchedule(tr("Qt 과제 마감"), QDateTime(QDate(2026, 12, 23), QTime(23, 59)), QString());
     refreshTable();
     statusBar()->showMessage(tr("일정을 선택하면 아래 입력칸에 내용이 채워집니다."));
 }
