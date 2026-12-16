@@ -47,7 +47,7 @@ jobs:
             exit 1
           fi
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "target=$DIR" >> "$GITHUB_OUTPUT"
+          echo "target=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: 본인 폴더 밖을 수정했는지 확인
         env:
