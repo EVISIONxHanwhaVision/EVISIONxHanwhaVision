@@ -8,15 +8,16 @@ name: 과제 검사
 
 on:
   push:
-    branches-ignore: [main, gh-pages]
+    branches:
+      - "week2-qt/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  QT_VERSION: '6.12.1'      # 팀 공통 Qt 버전
-  EMSDK_VERSION: '5.0.5'    # Qt 6.12가 요구하는 Emscripten 버전
+  QT_VERSION: "6.12.1" # 팀 공통 Qt 버전
+  EMSDK_VERSION: "5.0.5" # Qt 6.12가 요구하는 Emscripten 버전
 
 jobs:
   check:
@@ -70,7 +71,7 @@ jobs:
       - name: Python 3.12 고정 (최신 Python에서 Qt 설치 도구가 깨지는 것 방지)
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Qt 설치
         uses: jurplel/install-qt-action@v4
@@ -95,7 +96,7 @@ jobs:
     needs: [check, linux]
     runs-on: ubuntu-24.04
     permissions:
-      contents: write   # gh-pages 브랜치에 결과물을 올리기 위해 필요
+      contents: write # gh-pages 브랜치에 결과물을 올리기 위해 필요
     env:
       DIR: ${{ needs.check.outputs.dir }}
       TARGET: ${{ needs.check.outputs.target }}
@@ -111,7 +112,7 @@ jobs:
       - name: Python 3.12 고정
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Qt (WebAssembly + 빌드용 데스크톱 Qt) 설치
         uses: jurplel/install-qt-action@v4
