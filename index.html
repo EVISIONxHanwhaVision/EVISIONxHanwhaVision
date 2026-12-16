@@ -2,30 +2,348 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evision-HV 과제 제출 목록</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVI$ION 과제 현황</title>
+<meta name="claude:search" content="스터디 과제 제출 현황을 GitHub 브랜치와 자동 검사 결과로 보여 주는 깔끔한 랜딩 페이지형 대시보드다. 주차 탭과 이름 검색으로 제출자를 찾고, 카드마다 통과·실패·검사 중 상태와 제출 시각을 본다. 흰 바탕에 검은 알약 버튼과 회색 카드, 자주 묻는 질문과 제출 명령어 안내가 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
-  body { font-family: -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
-  h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.15rem; margin-top: 2rem; }
-  small { color: #888; font-weight: normal; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; }
-  th { font-size: 0.85rem; color: #666; }
-  a { color: #0b63ce; text-decoration: none; font-weight: 600; }
-  a:hover { text-decoration: underline; }
-  code { color: #888; }
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0f);--soft:light-dark(#f2f2f1,#1a1a1c);--soft2:light-dark(#e8e8e6,#242427);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#77777a,#9a9aa0);--line:light-dark(#e4e4e2,#2a2a2d);--btn:light-dark(#111,#f2f2f2);--btnk:light-dark(#fff,#111);--ok:#16a34a;--bad:#e5483d;--run:#e8a317;--live:#f37321}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:600;border:1px solid var(--btn);background:var(--btn);color:var(--btnk);cursor:pointer}
+.pill.o{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h2{font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:700}
+.sec{padding:88px 0 0}.ctr{text-align:center}.lead{color:var(--mute);margin:10px 0 0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<h1>Evision-HV 과제 제출 목록</h1>
-<p>이름을 누르면 브라우저에서 바로 실행됩니다. 배포 시각은 GitHub 서버 기준입니다.</p>
-<h2>week2-qt <small>(3명)</small></h2>
-<table><thead><tr><th>이름</th><th>마지막 배포 (서버 시각)</th><th>커밋</th></tr></thead>
-<tbody>
-<tr><td><a href="week2-qt/hyeseon/">hyeseon</a></td><td>2026-12-16 19:49:28 KST</td><td><code>2b8d1b6</code></td></tr>
-<tr><td><a href="week2-qt/seongeun/">seongeun</a></td><td>2026-12-16 20:40:42 KST</td><td><code>9ee42cf</code></td></tr>
-<tr><td><a href="week2-qt/soojin/">soojin</a></td><td>2026-12-16 20:43:34 KST</td><td><code>c33c8ca</code></td></tr>
-</tbody></table>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--btn);position:relative;flex:none}
+.logo i::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--btnk)}
+.links{display:flex;gap:28px;font-size:14px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+@media(max-width:760px){.links{display:none}}
+</style>
+<nav>
+  <div class="w">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>EVI$ION</a>
+  </div>
+</nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;padding:72px 0 40px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mute)}
+.badge b{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--ink);padding:2px 10px;border-radius:999px;font-weight:600}
+.badge b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--live);animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.3}}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.05;letter-spacing:-.045em;margin:22px 0 0;font-weight:800}
+.hero p{color:var(--mute);font-size:17px;max-width:30em;margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.panel{background:var(--soft);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:22px;min-height:340px;justify-content:space-between}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ptop small{color:var(--mute);font-size:13px;display:block}
+.clock{font-size:15px;font-weight:600;text-align:right}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.big span{font-size:.4em;color:var(--mute);letter-spacing:-.02em;margin-left:6px}
+.meter{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft2)}
+.meter i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute)}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:48px}}
+</style>
+<main class="w" id="top">
+  <section class="hero">
+    <div>
+      <h1 style="margin-top:0">과제 제출 현황</h1>
+    </div>
+    <div class="panel" aria-label="검사 통과 요약">
+      <div class="ptop">
+        <div><small>검사 통과</small><span id="pWeek" style="font-weight:600">전체 주차</span></div>
+        <div class="clock"><span id="clk">--:--:--</span><small id="day"></small></div>
+      </div>
+      <div class="big" id="pBig">0<span>/ 0</span></div>
+      <div>
+        <div class="meter" id="meter"></div>
+        <div class="keys" style="margin-top:12px">
+          <span><i class="dot" style="background:var(--ok)"></i>통과 <b id="kOk">0</b></span>
+          <span><i class="dot" style="background:var(--bad)"></i>실패 <b id="kBad">0</b></span>
+          <span><i class="dot" style="background:var(--run)"></i>검사 중 <b id="kRun">0</b></span>
+          <span><i class="dot" style="background:var(--mute)"></i>미제출 <b id="kNone">0</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+<style>
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}
+.tile{background:var(--soft);border-radius:16px;padding:16px 20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tile b{font-size:28px;line-height:1;letter-spacing:-.03em;font-weight:800;overflow-wrap:anywhere}
+.tile span{font-weight:600;font-size:14px}
+.tile small{color:var(--mute);font-size:12px;flex-basis:100%}
+@media(max-width:760px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="sec" id="status">
+    <div class="ctr"><h2>이번 주 현황</h2><p class="lead" id="statLead"></p></div>
+    <div class="bento">
+      <div class="tile"><b id="sTotal">0</b><span>제출</span><small id="sTotalSub">전체 인원 중</small></div>
+      <div class="tile"><b id="sMiss">0</b><span>미제출</span><small id="sMissSub">명단 기준</small></div>
+      <div class="tile"><b id="sBad">0</b><span>검사 실패</span><small>로그 확인 필요</small></div>
+      <div class="tile"><b id="sLast">–</b><span>최근 제출</span><small id="sLastSub">아직 없음</small></div>
+    </div>
+  </section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:36px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--soft);border-radius:999px;max-width:100%}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.tabs button span{margin-left:4px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0000001a}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{min-height:44px;font-size:16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 18px}
+.tools input{width:210px}
+@media(max-width:600px){.tools,.tools input{width:100%}.tools select{flex:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+.card{position:relative;background:var(--soft);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:26px;transition:background .15s,transform .15s}
+.card:hover{background:var(--soft2);transform:translateY(-2px)}
+.ch{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:600}
+.ch em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.fresh .ch em::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live)}
+.nm b{display:block;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
+.nm small{color:var(--mute);font-size:13px}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--bg);font-weight:600}
+.st.ok .dot{background:var(--ok)}.st.bad .dot{background:var(--bad)}.st.run .dot{background:var(--run);animation:bl 1s infinite}.st.none .dot{background:var(--soft2)}
+.ago{color:var(--mute)}
+.cover{position:absolute;inset:0;border-radius:20px;z-index:1}
+.log{position:relative;z-index:2;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.card.miss{background:transparent;border:1.5px dashed var(--line)}.card.miss:hover{background:var(--soft)}
+.st.miss{background:var(--soft)}.st.miss .dot{background:var(--mute)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:64px 0;background:var(--soft);border-radius:20px}
+.note{margin:14px 0 0;color:var(--mute);font-size:14px}
+</style>
+  <section class="sec" id="board">
+    <div class="ctr"><h2>제출 채널</h2><p class="lead">카드를 누르면 그 사람의 제출 폴더가 열립니다.</p></div>
+    <div class="ctrl">
+      <div class="tabs" id="tabs" role="toolbar" aria-label="주차 선택"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색">
+        <select id="sort" aria-label="정렬"><option value="name">이름순</option><option value="new">최근 제출순</option><option value="state">상태순</option></select>
+      </div>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <p class="note" id="note"></p>
+  </section>
+
+
+</main>
+
+<style>
+footer{margin-top:88px;background:var(--soft)}
+footer .w{padding-block:40px}
+footer p{color:var(--mute);font-size:14px;margin:12px 0 16px}
+footer h3{font-size:14px;margin:0 0 12px}
+footer ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:8px}
+footer ul a:hover,footer button.lk:hover{color:var(--ink)}
+button.lk{background:none;border:0;padding:0;color:var(--mute);cursor:pointer;font-size:14px;text-align:left}
+.sync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+@media(max-width:760px){footer .w{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding:28px;width:min(460px,92vw);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006}
+dialog h2{font-size:22px}
+dialog label{display:block;font-size:13px;color:var(--mute);margin-top:14px}
+dialog input,dialog select{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;margin-top:6px}
+dialog p{font-size:13px;color:var(--mute);margin:8px 0 0}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+</style>
+<footer>
+  <div class="w">
+    <div>
+      <a class="logo" href="#top"><i aria-hidden="true"></i>EVI$ION</a>
+      <p>EVI$ION × 한화비전 스터디</p>
+      <div class="sync"><span id="sync">불러오는 중…</span><button class="pill o" type="button" id="refresh">새로고침</button></div>
+    </div>
+  </div>
+</footer>
+
+<dialog id="set">
+  <form id="setForm">
+    <h2>모니터 설정</h2>
+    <label>레포 소유자<input id="fOwner" autocomplete="off"></label>
+    <label>레포 이름<input id="fRepo" autocomplete="off"></label>
+    <label>새로고침 간격<select id="fInt"><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option><option value="600">10분</option></select></label>
+    <label>GitHub 토큰 (선택)<input id="fTok" type="password" autocomplete="off" placeholder="비워 두면 시간당 60회 제한"></label>
+    <p>토큰은 이 브라우저에만 저장됩니다. 넣으면 요청 한도가 시간당 5,000회로 늘어납니다.</p>
+    <label>참여 명단 (한 줄에 한 명: 이름=브랜치아이디)<textarea id="fRos" rows="8" style="width:100%;font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:10px 14px;margin-top:6px;font-family:inherit"></textarea></label>
+    <p>브랜치아이디는 브랜치 이름의 슬래시 뒤 부분입니다. 예: week2-qt/soojin → soojin</p>
+    <label>앱 실행 주소 규칙 (선택)<input id="fApp" autocomplete="off" placeholder="https://계정.github.io/레포/{week}/{name}/"></label>
+    <p>비워 두면 카드를 눌렀을 때 GitHub 제출 폴더가 열립니다.</p>
+    <div class="row"><button class="pill o" type="button" id="cancel">취소</button><button class="pill" type="submit">저장</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const BR=/^(week\d+-[A-Za-z0-9]+)\/([A-Za-z0-9._-]+)$/;
+// 이름=브랜치아이디. 아이디는 실제 브랜치 이름과 다를 수 있으니 설정에서 고친다.
+const ROSTER=`연수진=soojin
+강초현=chohyun
+공지영=jiyoung
+김도연=doyeon
+김은서=eunseo
+김태경=taekyung
+박재선=jaeseon
+신유진=shinyujin
+양다령=daryeong
+염혜선=hyeseon
+유현지=hyunji
+이성은=seongeun
+이채연=chaeyeon
+임유진=limyujin
+장혜원=hyewon
+조해인=haein`;
+const DEF={owner:'EVISIONxHanwhaVision',repo:'EVISIONxHanwhaVision',token:'',interval:180,app:'https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/{week}/{name}/',roster:ROSTER};
+let cfg={...DEF};
+try{localStorage.removeItem('evm-cfg')}catch(e){}
+let tab='',items=[],sample=false,next=0,timer=null,warn='';
+try{tab=localStorage.getItem('evm-tab')||''}catch(e){}
+const dlg=$('#set');
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fT=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const fS=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const P=(f,d)=>Object.fromEntries(f.formatToParts(d).map(p=>[p.type,p.value]));
+const stamp=d=>{const p=P(fS,d);return `${p.month}/${p.day} ${p.hour}:${p.minute}`};
+const ago=d=>{const s=(Date.now()-d)/1000;if(s<60)return'방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';return Math.floor(s/86400)+'일 전'};
+const wn=w=>parseInt(w.slice(4))||0;
+const DAYS=['일','월','화','수','목','금','토'];
+const base=()=>`https://github.com/${cfg.owner}/${cfg.repo}`;
+const roster=()=>cfg.roster.split('\n').map(l=>l.split('=')).filter(x=>x[0]&&x[0].trim()).map(([k,id])=>({kor:k.trim(),id:(id||'').trim().toLowerCase()}));
+const korOf=id=>(roster().find(r=>r.id&&r.id===id.toLowerCase())||{}).kor||'';
+
+function links(){}
+
+function tick(){
+  const now=new Date(),p=P(fT,now);
+  $('#clk').textContent=`${p.hour}:${p.minute}:${p.second}`;
+  const k=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Seoul'}));
+  $('#day').textContent=`${k.getMonth()+1}월 ${k.getDate()}일 (${DAYS[k.getDay()]}) KST`;
+  if(next){const r=Math.max(0,Math.round((next-Date.now())/1000));$('#sync').textContent=(sample?'샘플 화면 · ':'')+`다음 갱신 ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`}
+}
+
+async function gh(path){
+  const h={Accept:'application/vnd.github+json'};
+  if(cfg.token)h.Authorization='Bearer '+cfg.token;
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`,{headers:h,cache:'no-store'});
+  if(!r.ok){const e=new Error('http');e.status=r.status;e.reset=r.headers.get('x-ratelimit-reset');throw e}
+  return r.json();
+}
+function state(run){
+  if(!run)return'none';
+  if(run.status!=='completed')return'run';
+  if(run.conclusion==='success')return'ok';
+  if(['failure','cancelled','timed_out','startup_failure','action_required'].includes(run.conclusion))return'bad';
+  return'none';
+}
+function demo(){
+  const n=Date.now(),m=60000;
+  return [['week2-qt','soojin','ok',6],['week2-qt','hyeseon','ok',52],['week2-qt','seongeun','bad',19],['week2-qt','chohyun','run',2],['week2-qt','doyeon','ok',360]]
+    .map(([week,name,st,min])=>({week,name,branch:week+'/'+name,st,time:new Date(n-min*m),log:null}));
+}
+async function load(){
+  warn='';
+  try{
+    const [br,runs]=await Promise.all([gh('/branches?per_page=100'),gh('/actions/runs?per_page=100')]);
+    const last={};for(const r of runs.workflow_runs||[]){if(!last[r.head_branch])last[r.head_branch]=r}
+    items=br.map(b=>b.name).filter(n=>BR.test(n)).map(n=>{const [,week,name]=n.match(BR),run=last[n];return{week,name,branch:n,st:state(run),time:run?new Date(run.created_at):null,log:run?run.html_url:null}});
+    sample=false;
+  }catch(e){
+    if(e.status===403||e.status===429){warn=`요청 한도 초과, ${e.reset?stamp(new Date(e.reset*1000)):'잠시 뒤'} 이후 재시도`;if(!items.length){items=demo();sample=true}}
+    else if(e.status===404){warn=`레포 ${cfg.owner}/${cfg.repo}를 찾을 수 없음`;items=[];sample=false}
+    else{items=demo();sample=true}
+  }
+  next=Date.now()+cfg.interval*1000;clearTimeout(timer);timer=setTimeout(load,cfg.interval*1000);
+  render();
+}
+
+function render(){
+  const weeks=[...new Set(items.map(i=>i.week))].sort((a,b)=>wn(a)-wn(b));
+  if(!tab||(tab!=='all'&&!weeks.includes(tab)))tab=weeks[weeks.length-1]||'all';
+  const R=roster(),N=R.length;
+  const tabs=[...weeks.map(w=>[w,w,items.filter(i=>i.week===w).length]),['all','전체 기록',items.length]];
+  $('#tabs').innerHTML=tabs.map(([k,l,c])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===tab}">${esc(l)}<span>${c}</span></button>`).join('');
+
+  const fresh=i=>i.time&&Date.now()-i.time<864e5;
+  let cards;
+  if(tab==='all'){
+    cards=items.map(i=>({...i,kor:korOf(i.name)}));
+  }else{
+    const wk=items.filter(i=>i.week===tab),used=new Set();
+    cards=R.map((r,k)=>{const it=wk.find(i=>i.name.toLowerCase()===r.id);if(it)used.add(it.branch);return it?{...it,kor:r.kor,no:k+1}:{week:tab,name:r.id,kor:r.kor,st:'miss',time:null,log:null,branch:tab+'/'+r.id,no:k+1}});
+    wk.filter(i=>!used.has(i.branch)).forEach((i,k)=>cards.push({...i,kor:'',no:N+k+1}));
+  }
+  const sub=cards.filter(c=>c.st!=='miss');
+  const cnt=s=>cards.filter(i=>i.st===s).length,ok=cnt('ok'),bad=cnt('bad'),run=cnt('run'),none=cnt('none'),miss=cnt('miss');
+  const tot=tab==='all'?sub.length:Math.max(N,sub.length);
+
+  $('#pWeek').textContent=tab==='all'?'전체 기록':tab;
+  $('#pBig').innerHTML=`${ok}<span>/ ${tot}</span>`;
+  $('#meter').innerHTML=tot?[['ok',ok],['bad',bad],['run',run],['none',none]].filter(x=>x[1]).map(([s,v])=>`<i style="width:${v/tot*100}%;background:var(--${s==='none'?'mute':s})"></i>`).join(''):'';
+  $('#kOk').textContent=ok;$('#kBad').textContent=bad;$('#kRun').textContent=run;$('#kNone').textContent=miss+none;
+
+  $('#statLead').textContent=(tab==='all'?'전체 기록':tab)+` 기준 · 참여 ${N}명`;
+  $('#sTotal').textContent=sub.length;$('#sTotalSub').textContent=tab==='all'?'모든 주차 합계':`전체 ${N}명 중`;
+  $('#sMiss').textContent=tab==='all'?'–':miss;$('#sMissSub').textContent=tab==='all'?'주차 탭에서 확인':'아직 브랜치 없음';
+  $('#sBad').textContent=bad;
+  const latest=sub.filter(i=>i.time).sort((a,b)=>b.time-a.time)[0];
+  $('#sLast').textContent=latest?(latest.kor||latest.name):'–';$('#sLastSub').textContent=latest?`${stamp(latest.time)} · ${ago(latest.time)}`:'아직 없음';
+
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value,ord={bad:0,run:1,miss:2,none:3,ok:4};
+  const list=cards.filter(i=>!q||i.name.toLowerCase().includes(q)||(i.kor||'').includes(q));
+  const nm=i=>i.kor||i.name;
+  list.sort((a,b)=>so==='new'?(b.time||0)-(a.time||0):so==='state'?(ord[a.st]-ord[b.st])||nm(a).localeCompare(nm(b),'ko'):(wn(a.week)-wn(b.week))||nm(a).localeCompare(nm(b),'ko'));
+
+  const L={ok:'통과',bad:'실패',run:'검사 중',none:'기록 없음',miss:'미제출'};
+  const tree=i=>`${base()}/tree/${i.branch}/assignments/${i.week}/${i.name}`;
+  const href=i=>cfg.app?cfg.app.replace('{week}',encodeURIComponent(i.week)).replace('{name}',encodeURIComponent(i.name)):tree(i);
+  $('#grid').innerHTML=list.length?list.map((i,k)=>{
+    const m=i.st==='miss',no=i.no||k+1;
+    return `<article class="card${m?' miss':''}${fresh(i)?' fresh':''}">
+      ${m?'':`<a class="cover" href="${esc(href(i))}" target="_blank" rel="noopener" aria-label="${esc(nm(i))} ${esc(i.week)} 열기"></a>`}
+      <div class="ch"><span>CH ${String(no).padStart(2,'0')}</span><em>${i.time?esc(stamp(i.time)):'—'}</em></div>
+      <div class="nm"><b>${esc(nm(i))}</b><small>${esc(i.kor?i.name:'명단에 없는 브랜치')} · ${esc(i.week)}</small></div>
+      <div class="ft"><span class="st ${i.st}"><i class="dot"></i>${L[i.st]}</span>${i.log?`<a class="log" href="${esc(i.log)}" target="_blank" rel="noopener">${i.time?esc(ago(i.time)):'로그'}</a>`:`<span class="ago">${i.time?esc(ago(i.time)):''}</span>`}</div>
+    </article>`}).join(''):`<div class="empty">${q?'검색한 이름이 없어요.':'아직 제출된 과제가 없어요.'}</div>`;
+  $('#note').textContent=`${list.length}개 채널 표시 중${sample?' · 샘플 데이터':''}${warn?' · '+warn:''}`;
+}
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;try{localStorage.setItem('evm-tab',tab)}catch(err){}render()});
+$('#q').addEventListener('input',render);
+$('#sort').addEventListener('change',render);
+$('#refresh').addEventListener('click',load);
+$('#cancel').addEventListener('click',()=>dlg.close());
+$('#setForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  cfg={owner:$('#fOwner').value.trim()||DEF.owner,repo:$('#fRepo').value.trim()||DEF.repo,interval:+$('#fInt').value||180,token:$('#fTok').value.trim(),app:$('#fApp').value.trim(),roster:$('#fRos').value.trim()||ROSTER};
+  try{localStorage.setItem('evm-cfg',JSON.stringify(cfg))}catch(err){}
+  dlg.close();links();load();
+});
+setInterval(tick,1000);
+setInterval(()=>{if(items.length&&!dlg.open)render()},30000);
+links();tick();load();
+}
+</script>
 </body>
 </html>
