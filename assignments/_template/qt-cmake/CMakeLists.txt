@@ -27,7 +27,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 )
 
 # ===== 아래 블록은 지우지 마세요: 웹 빌드에서 한글이 보이게 하는 설정 =====
-set(EVISION_COMMON "${CMAKE_CURRENT_SOURCE_DIR}/../../_common")
+set(EVISION_COMMON "${CMAKE_CURRENT_SOURCE_DIR}/../../assignments/_common")  # week2/이름/ 기준 경로
 target_include_directories(${PROJECT_NAME} PRIVATE "${EVISION_COMMON}")
 if(EMSCRIPTEN)
     set(KOREAN_FONT "${EVISION_COMMON}/fonts/NanumGothic-Regular.ttf")
