@@ -19,8 +19,31 @@
 #include <QSqlRecord>
 #include <QFileInfo>
 #include <QItemSelectionModel>
+#include <QAbstractButton>
 
-MainWindow::MainWindow(QWidget *parent)
+// 비동기 메시지 창
+namespace {
+    void showMessage(QWidget* parent,
+        QMessageBox::Icon icon,
+        const QString& title,
+        const QString& message)
+    {
+        auto* box = new QMessageBox(
+            icon,
+            title,
+            message,
+            QMessageBox::Ok,
+            parent
+        );
+
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->open();
+    }
+}
+
+// 1. 생성자
+
+MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
@@ -29,28 +52,31 @@ MainWindow::MainWindow(QWidget *parent)
     setupTable();
 
     if (!initializeDatabase()) {
-        QMessageBox::critical(
-            this, "DB 오류",
+        showMessage(
+            this,
+            QMessageBox::Critical,
+            "DB 오류",
             "데이터베이스 초기화에 실패했습니다."
-            );
+        );
         return;
     }
 
     loadStudents();
 
     connect(ui->addStudent, &QPushButton::clicked,
-            this, &MainWindow::addStudent);
+        this, &MainWindow::addStudent);
 
     connect(ui->deleteStudent, &QPushButton::clicked,
-            this, &MainWindow::deleteStudent);
+        this, &MainWindow::deleteStudent);
 
     connect(ui->SelGrade, &QPushButton::clicked,
-            this, &MainWindow::searchGrade);
+        this, &MainWindow::searchGrade);
 
     connect(ui->ModifyGrade, &QPushButton::clicked,
-            this, &MainWindow::modifyGrade);
+        this, &MainWindow::modifyGrade);
+
     connect(ui->SelAll, &QPushButton::clicked,
-            this, &MainWindow::showAllStudents);
+        this, &MainWindow::showAllStudents);
 }
 
 MainWindow::~MainWindow()
@@ -58,10 +84,7 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-
-
-// 1. 테이블 설정
-
+// 2. 테이블 설정
 
 void MainWindow::setupTable()
 {
@@ -88,10 +111,7 @@ void MainWindow::setupTable()
     ui->student_table->setRowCount(0);
 }
 
-
-
-// 2. 데이터베이스 초기화
-
+// 3. 데이터베이스 초기화
 
 bool MainWindow::initializeDatabase()
 {
@@ -107,19 +127,18 @@ bool MainWindow::initializeDatabase()
 
     QString dbPath =
         QDir(QCoreApplication::applicationDirPath())
-            .filePath("grades.db");
+        .filePath("grades.db");
 
     db.setDatabaseName(dbPath);
 
     if (!db.open()) {
         qDebug() << "DB 연결 실패:"
-                 << db.lastError().text();
+            << db.lastError().text();
         return false;
     }
 
     QSqlQuery query(db);
 
-    // 새 데이터베이스라면 테이블 생성
     QString createSQL =
         "CREATE TABLE IF NOT EXISTS student_grades ("
         "student_id TEXT PRIMARY KEY NOT NULL,"
@@ -133,11 +152,10 @@ bool MainWindow::initializeDatabase()
 
     if (!query.exec(createSQL)) {
         qDebug() << "테이블 생성 실패:"
-                 << query.lastError().text();
+            << query.lastError().text();
         return false;
     }
 
-    // 기존 3개 컬럼 DB에 최종성적 컬럼 추가
     query.exec("PRAGMA table_info(student_grades)");
 
     bool hasGradeColumn = false;
@@ -153,11 +171,11 @@ bool MainWindow::initializeDatabase()
         QSqlQuery alterQuery(db);
 
         if (!alterQuery.exec(
-                "ALTER TABLE student_grades "
-                "ADD COLUMN final_grade TEXT DEFAULT 'F'")) {
+            "ALTER TABLE student_grades "
+            "ADD COLUMN final_grade TEXT DEFAULT 'F'")) {
 
             qDebug() << "컬럼 추가 실패:"
-                     << alterQuery.lastError().text();
+                << alterQuery.lastError().text();
             return false;
         }
     }
@@ -167,9 +185,7 @@ bool MainWindow::initializeDatabase()
     return true;
 }
 
-
-
-// 3. DB 데이터 불러오기
+// 4. DB 데이터 불러오기
 
 bool MainWindow::loadStudents()
 {
@@ -178,12 +194,15 @@ bool MainWindow::loadStudents()
     QSqlQuery query(db);
 
     if (!query.exec(
-            "SELECT student_id, name, total_score, final_grade "
-            "FROM student_grades ORDER BY student_id")) {
+        "SELECT student_id, name, total_score, final_grade "
+        "FROM student_grades ORDER BY student_id")) {
 
-        QMessageBox::warning(
-            this, "조회 오류",
-            query.lastError().text());
+        showMessage(
+            this,
+            QMessageBox::Warning,
+            "조회 오류",
+            query.lastError().text()
+        );
 
         return false;
     }
@@ -196,7 +215,7 @@ bool MainWindow::loadStudents()
 
         for (int col = 0; col < 4; col++) {
 
-            QTableWidgetItem *item =
+            QTableWidgetItem* item =
                 new QTableWidgetItem(
                     query.value(col).toString());
 
@@ -207,296 +226,322 @@ bool MainWindow::loadStudents()
     return true;
 }
 
-
-
-// 4. 학생 추가
-
+// 5. 학생 추가
 
 void MainWindow::addStudent()
 {
-    bool ok;
+    auto* idDialog = new QInputDialog(this);
 
-    // 학번 입력
-    QString studentId = QInputDialog::getText(
-        this, "학생 추가",
-        "학번을 입력하세요:",
-        QLineEdit::Normal, "", &ok);
+    idDialog->setAttribute(Qt::WA_DeleteOnClose);
+    idDialog->setWindowTitle("학생 추가");
+    idDialog->setLabelText("학번을 입력하세요:");
+    idDialog->setInputMode(QInputDialog::TextInput);
+    idDialog->setTextValue("");
 
-    if (!ok) return;
+    connect(idDialog, &QInputDialog::accepted,
+        this, [this, idDialog]() {
 
-    studentId = studentId.trimmed();
+            QString studentId = idDialog->textValue().trimmed();
 
-    if (studentId.isEmpty()) {
-        QMessageBox::warning(
-            this, "입력 오류", "학번을 입력하세요.");
-        return;
-    }
+            if (studentId.isEmpty()) {
+                showMessage(this, QMessageBox::Warning,
+                    "입력 오류", "학번을 입력하세요.");
+                return;
+            }
 
-    static const QRegularExpression idRegex("^[0-9]+$");
+            static const QRegularExpression idRegex("^[0-9]+$");
 
-    if (!idRegex.match(studentId).hasMatch()) {
-        QMessageBox::warning(
-            this, "입력 오류",
-            "학번은 숫자만 입력할 수 있습니다.");
-        return;
-    }
+            if (!idRegex.match(studentId).hasMatch()) {
+                showMessage(this, QMessageBox::Warning,
+                    "입력 오류",
+                    "학번은 숫자만 입력할 수 있습니다.");
+                return;
+            }
 
-    // 이름 입력
-    QString name = QInputDialog::getText(
-        this, "학생 추가",
-        "이름을 입력하세요:",
-        QLineEdit::Normal, "", &ok);
+            auto* nameDialog = new QInputDialog(this);
 
-    if (!ok) return;
+            nameDialog->setAttribute(Qt::WA_DeleteOnClose);
+            nameDialog->setWindowTitle("학생 추가");
+            nameDialog->setLabelText("이름을 입력하세요:");
+            nameDialog->setInputMode(QInputDialog::TextInput);
 
-    name = name.trimmed();
+            connect(nameDialog, &QInputDialog::accepted,
+                this, [this, nameDialog, studentId]() {
 
-    if (name.isEmpty()) {
-        QMessageBox::warning(
-            this, "입력 오류", "이름을 입력하세요.");
-        return;
-    }
+                    QString name = nameDialog->textValue().trimmed();
 
-    // 총점 입력
-    double score = QInputDialog::getDouble(
-        this, "학생 추가",
-        "총점을 입력하세요:",
-        0, 0, 100, 1, &ok);
+                    if (name.isEmpty()) {
+                        showMessage(this, QMessageBox::Warning,
+                            "입력 오류", "이름을 입력하세요.");
+                        return;
+                    }
 
-    if (!ok) return;
+                    auto* scoreDialog = new QInputDialog(this);
 
-    // 최종성적 직접 입력
-    QStringList grades = {
-        "A+", "A0", "B+", "B0",
-        "C+", "C0", "D", "F"
-    };
+                    scoreDialog->setAttribute(Qt::WA_DeleteOnClose);
+                    scoreDialog->setWindowTitle("학생 추가");
+                    scoreDialog->setLabelText("총점을 입력하세요:");
+                    scoreDialog->setInputMode(QInputDialog::DoubleInput);
+                    scoreDialog->setDoubleRange(0, 100);
+                    scoreDialog->setDoubleDecimals(1);
+                    scoreDialog->setDoubleValue(0);
 
-    QString finalGrade = QInputDialog::getItem(
-        this, "최종성적 입력",
-        "최종성적을 선택하세요:",
-        grades, 0, false, &ok);
+                    connect(scoreDialog, &QInputDialog::accepted,
+                        this, [this, scoreDialog, studentId, name]() {
 
-    if (!ok) return;
+                            double score = scoreDialog->doubleValue();
 
-    // 중복 학번 확인
-    QSqlQuery checkQuery(db);
+                            QStringList grades = {
+                                "A+", "A0", "B+", "B0",
+                                "C+", "C0", "D", "F"
+                            };
 
-    checkQuery.prepare(
-        "SELECT COUNT(*) FROM student_grades "
-        "WHERE student_id = :id");
+                            auto* gradeDialog = new QInputDialog(this);
 
-    checkQuery.bindValue(":id", studentId);
+                            gradeDialog->setAttribute(Qt::WA_DeleteOnClose);
+                            gradeDialog->setWindowTitle("최종성적 입력");
+                            gradeDialog->setLabelText("최종성적을 선택하세요:");
+                            gradeDialog->setInputMode(QInputDialog::TextInput);
+                            gradeDialog->setComboBoxItems(grades);
+                            gradeDialog->setComboBoxEditable(false);
 
-    if (!checkQuery.exec()) {
-        QMessageBox::warning(
-            this, "DB 오류",
-            checkQuery.lastError().text());
-        return;
-    }
+                            connect(gradeDialog, &QInputDialog::accepted,
+                                this, [this, gradeDialog,
+                                studentId, name, score]() {
 
-    checkQuery.next();
+                                    QString finalGrade =
+                                        gradeDialog->textValue();
 
-    if (checkQuery.value(0).toInt() > 0) {
-        QMessageBox::warning(
-            this, "등록 실패",
-            "이미 등록된 학번입니다.");
-        return;
-    }
+                                    QSqlQuery checkQuery(db);
 
-    // DB 등록
-    QSqlQuery query(db);
+                                    checkQuery.prepare(
+                                        "SELECT COUNT(*) FROM student_grades "
+                                        "WHERE student_id = :id");
 
-    query.prepare(
-        "INSERT INTO student_grades "
-        "(student_id, name, total_score, final_grade) "
-        "VALUES (:id, :name, :score, :grade)");
+                                    checkQuery.bindValue(":id", studentId);
 
-    query.bindValue(":id", studentId);
-    query.bindValue(":name", name);
-    query.bindValue(":score", score);
-    query.bindValue(":grade", finalGrade);
+                                    if (!checkQuery.exec()) {
+                                        showMessage(this, QMessageBox::Warning,
+                                            "DB 오류",
+                                            checkQuery.lastError().text());
+                                        return;
+                                    }
 
-    if (!query.exec()) {
-        QMessageBox::warning(
-            this, "등록 실패",
-            query.lastError().text());
-        return;
-    }
+                                    checkQuery.next();
 
-    if (!loadStudents())
-        return;
+                                    if (checkQuery.value(0).toInt() > 0) {
+                                        showMessage(this, QMessageBox::Warning,
+                                            "등록 실패",
+                                            "이미 등록된 학번입니다.");
+                                        return;
+                                    }
 
-    QMessageBox::information(
-        this, "등록 완료",
-        "학생 정보가 등록되었습니다.");
+                                    QSqlQuery query(db);
+
+                                    query.prepare(
+                                        "INSERT INTO student_grades "
+                                        "(student_id, name, total_score, final_grade) "
+                                        "VALUES (:id, :name, :score, :grade)");
+
+                                    query.bindValue(":id", studentId);
+                                    query.bindValue(":name", name);
+                                    query.bindValue(":score", score);
+                                    query.bindValue(":grade", finalGrade);
+
+                                    if (!query.exec()) {
+                                        showMessage(this, QMessageBox::Warning,
+                                            "등록 실패",
+                                            query.lastError().text());
+                                        return;
+                                    }
+
+                                    if (!loadStudents())
+                                        return;
+
+                                    showMessage(this, QMessageBox::Information,
+                                        "등록 완료",
+                                        "학생 정보가 등록되었습니다.");
+                                });
+
+                            gradeDialog->open();
+                        });
+
+                    scoreDialog->open();
+                });
+
+            nameDialog->open();
+        });
+
+    idDialog->open();
 }
 
-
-
-// 5. 학생 삭제
-
+// 6. 학생 삭제
 
 void MainWindow::deleteStudent()
 {
     int row = ui->student_table->currentRow();
 
     if (row < 0) {
-        QMessageBox::warning(
-            this, "삭제 오류",
-            "삭제할 학생을 선택하세요.");
+        showMessage(this, QMessageBox::Warning,
+            "삭제 오류", "삭제할 학생을 선택하세요.");
         return;
     }
 
-    QTableWidgetItem *item =
+    QTableWidgetItem* item =
         ui->student_table->item(row, 0);
 
     if (!item) {
-        QMessageBox::warning(
-            this, "삭제 오류",
-            "학생 정보를 확인할 수 없습니다.");
+        showMessage(this, QMessageBox::Warning,
+            "삭제 오류", "학생 정보를 확인할 수 없습니다.");
         return;
     }
 
     QString studentId = item->text();
 
-    auto reply = QMessageBox::question(
-        this, "학생 삭제",
-        "학번 " + studentId +
-            " 학생을 삭제하시겠습니까?",
-        QMessageBox::Yes | QMessageBox::No);
+    auto* box = new QMessageBox(
+        QMessageBox::Question,
+        "학생 삭제",
+        "학번 " + studentId + " 학생을 삭제하시겠습니까?",
+        QMessageBox::Yes | QMessageBox::No,
+        this
+    );
 
-    if (reply != QMessageBox::Yes)
-        return;
+    box->setAttribute(Qt::WA_DeleteOnClose);
 
-    QSqlQuery query(db);
+    connect(box, &QMessageBox::finished,
+        this, [this, box, studentId](int) {
 
-    query.prepare(
-        "DELETE FROM student_grades "
-        "WHERE student_id = :id");
+            if (box->standardButton(box->clickedButton())
+                != QMessageBox::Yes) {
+                return;
+            }
 
-    query.bindValue(":id", studentId);
+            QSqlQuery query(db);
 
-    if (!query.exec()) {
-        QMessageBox::warning(
-            this, "삭제 실패",
-            query.lastError().text());
-        return;
-    }
+            query.prepare(
+                "DELETE FROM student_grades "
+                "WHERE student_id = :id");
 
-    if (query.numRowsAffected() != 1) {
-        QMessageBox::warning(
-            this, "삭제 실패",
-            "삭제할 학생을 찾을 수 없습니다.");
-        loadStudents();
-        return;
-    }
+            query.bindValue(":id", studentId);
 
-    if (!loadStudents())
-        return;
+            if (!query.exec()) {
+                showMessage(this, QMessageBox::Warning,
+                    "삭제 실패",
+                    query.lastError().text());
+                return;
+            }
 
-    QMessageBox::information(
-        this, "삭제 완료",
-        "학생 정보가 삭제되었습니다.");
+            if (query.numRowsAffected() != 1) {
+                showMessage(this, QMessageBox::Warning,
+                    "삭제 실패",
+                    "삭제할 학생을 찾을 수 없습니다.");
+                loadStudents();
+                return;
+            }
+
+            if (!loadStudents())
+                return;
+
+            showMessage(this, QMessageBox::Information,
+                "삭제 완료",
+                "학생 정보가 삭제되었습니다.");
+        });
+
+    box->open();
 }
 
-
-
-// 6. 성적 조회
-
+// 7. 성적 조회
 
 void MainWindow::searchGrade()
 {
-    bool ok;
+    auto* dialog = new QInputDialog(this);
 
-    QString keyword = QInputDialog::getText(
-        this, "성적 조회",
-        "학번 또는 이름을 입력하세요:",
-        QLineEdit::Normal, "", &ok);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle("성적 조회");
+    dialog->setLabelText("학번 또는 이름을 입력하세요:");
+    dialog->setInputMode(QInputDialog::TextInput);
 
-    if (!ok) return;
+    connect(dialog, &QInputDialog::accepted,
+        this, [this, dialog]() {
 
-    keyword = keyword.trimmed();
+            QString keyword = dialog->textValue().trimmed();
 
-    if (keyword.isEmpty()) {
-        QMessageBox::warning(
-            this, "조회 오류",
-            "검색어를 입력하세요.");
-        return;
-    }
+            if (keyword.isEmpty()) {
+                showMessage(this, QMessageBox::Warning,
+                    "조회 오류", "검색어를 입력하세요.");
+                return;
+            }
 
-    QSqlQuery query(db);
+            QSqlQuery query(db);
 
-    query.prepare(
-        "SELECT student_id, name, total_score, final_grade "
-        "FROM student_grades "
-        "WHERE student_id = :id OR name LIKE :name "
-        "ORDER BY student_id");
+            query.prepare(
+                "SELECT student_id, name, total_score, final_grade "
+                "FROM student_grades "
+                "WHERE student_id = :id OR name LIKE :name "
+                "ORDER BY student_id");
 
-    query.bindValue(":id", keyword);
-    query.bindValue(":name", "%" + keyword + "%");
+            query.bindValue(":id", keyword);
+            query.bindValue(":name", "%" + keyword + "%");
 
-    if (!query.exec()) {
-        QMessageBox::warning(
-            this, "조회 실패",
-            query.lastError().text());
-        return;
-    }
+            if (!query.exec()) {
+                showMessage(this, QMessageBox::Warning,
+                    "조회 실패",
+                    query.lastError().text());
+                return;
+            }
 
-    ui->student_table->setRowCount(0);
+            ui->student_table->setRowCount(0);
 
-    int count = 0;
+            int count = 0;
 
-    while (query.next()) {
+            while (query.next()) {
 
-        int row = ui->student_table->rowCount();
+                int row = ui->student_table->rowCount();
 
-        ui->student_table->insertRow(row);
+                ui->student_table->insertRow(row);
 
-        for (int col = 0; col < 4; col++) {
-            ui->student_table->setItem(
-                row, col,
-                new QTableWidgetItem(
-                    query.value(col).toString()));
-        }
+                for (int col = 0; col < 4; col++) {
+                    ui->student_table->setItem(
+                        row, col,
+                        new QTableWidgetItem(
+                            query.value(col).toString()));
+                }
 
-        count++;
-    }
+                count++;
+            }
 
-    if (count == 0) {
-        QMessageBox::information(
-            this, "조회 결과",
-            "검색 결과가 없습니다.");
-    }
-    else {
-        QMessageBox::information(
-            this, "조회 완료",
-            QString("%1명의 학생을 찾았습니다.").arg(count));
-    }
+            if (count == 0) {
+                showMessage(this, QMessageBox::Information,
+                    "조회 결과", "검색 결과가 없습니다.");
+            }
+            else {
+                showMessage(this, QMessageBox::Information,
+                    "조회 완료",
+                    QString("%1명의 학생을 찾았습니다.").arg(count));
+            }
+        });
+
+    dialog->open();
 }
 
-
-
-// 7. 성적 수정
-
+// 8. 성적 수정
 
 void MainWindow::modifyGrade()
 {
     int row = ui->student_table->currentRow();
 
     if (row < 0) {
-        QMessageBox::warning(
-            this, "수정 오류",
-            "수정할 학생을 선택하세요.");
+        showMessage(this, QMessageBox::Warning,
+            "수정 오류", "수정할 학생을 선택하세요.");
         return;
     }
 
-    QTableWidgetItem *idItem =
+    QTableWidgetItem* idItem =
         ui->student_table->item(row, 0);
 
     if (!idItem) {
-        QMessageBox::warning(
-            this, "수정 오류",
-            "학생 정보를 확인할 수 없습니다.");
+        showMessage(this, QMessageBox::Warning,
+            "수정 오류", "학생 정보를 확인할 수 없습니다.");
         return;
     }
 
@@ -511,8 +556,8 @@ void MainWindow::modifyGrade()
     selectQuery.bindValue(":id", studentId);
 
     if (!selectQuery.exec() || !selectQuery.next()) {
-        QMessageBox::warning(
-            this, "조회 오류",
+        showMessage(this, QMessageBox::Warning,
+            "조회 오류",
             "학생 정보를 DB에서 찾을 수 없습니다.");
         loadStudents();
         return;
@@ -522,70 +567,91 @@ void MainWindow::modifyGrade()
     double oldScore = selectQuery.value(1).toDouble();
     QString oldGrade = selectQuery.value(2).toString();
 
-    bool ok;
+    auto* scoreDialog = new QInputDialog(this);
 
-    // 총점 수정
-    double newScore = QInputDialog::getDouble(
-        this, "총점 수정",
-        name + " 학생의 총점을 입력하세요:",
-        oldScore, 0, 100, 1, &ok);
+    scoreDialog->setAttribute(Qt::WA_DeleteOnClose);
+    scoreDialog->setWindowTitle("총점 수정");
+    scoreDialog->setLabelText(
+        name + " 학생의 총점을 입력하세요:");
+    scoreDialog->setInputMode(QInputDialog::DoubleInput);
+    scoreDialog->setDoubleRange(0, 100);
+    scoreDialog->setDoubleDecimals(1);
+    scoreDialog->setDoubleValue(oldScore);
 
-    if (!ok) return;
+    connect(scoreDialog, &QInputDialog::accepted,
+        this, [this, scoreDialog, studentId, oldGrade]() {
 
-    // 최종성적 수정
-    QStringList grades = {
-        "A+", "A0", "B+", "B0",
-        "C+", "C0", "D", "F"
-    };
+            double newScore = scoreDialog->doubleValue();
 
-    int index = grades.indexOf(oldGrade);
+            QStringList grades = {
+                "A+", "A0", "B+", "B0",
+                "C+", "C0", "D", "F"
+            };
 
-    if (index < 0)
-        index = 0;
+            int index = grades.indexOf(oldGrade);
 
-    QString newGrade = QInputDialog::getItem(
-        this, "최종성적 수정",
-        "최종성적을 선택하세요:",
-        grades, index, false, &ok);
+            if (index < 0)
+                index = 0;
 
-    if (!ok) return;
+            auto* gradeDialog = new QInputDialog(this);
 
-    QSqlQuery query(db);
+            gradeDialog->setAttribute(Qt::WA_DeleteOnClose);
+            gradeDialog->setWindowTitle("최종성적 수정");
+            gradeDialog->setLabelText("최종성적을 선택하세요:");
+            gradeDialog->setInputMode(QInputDialog::TextInput);
+            gradeDialog->setComboBoxItems(grades);
+            gradeDialog->setComboBoxEditable(false);
+            gradeDialog->setTextValue(grades[index]);
 
-    query.prepare(
-        "UPDATE student_grades "
-        "SET total_score = :score, "
-        "final_grade = :grade "
-        "WHERE student_id = :id");
+            connect(gradeDialog, &QInputDialog::accepted,
+                this, [this, gradeDialog,
+                studentId, newScore]() {
 
-    query.bindValue(":score", newScore);
-    query.bindValue(":grade", newGrade);
-    query.bindValue(":id", studentId);
+                    QString newGrade = gradeDialog->textValue();
 
-    if (!query.exec()) {
-        QMessageBox::warning(
-            this, "수정 실패",
-            query.lastError().text());
-        return;
-    }
+                    QSqlQuery query(db);
 
-    if (query.numRowsAffected() != 1) {
-        QMessageBox::warning(
-            this, "수정 실패",
-            "학생 정보를 수정하지 못했습니다.");
-        loadStudents();
-        return;
-    }
+                    query.prepare(
+                        "UPDATE student_grades "
+                        "SET total_score = :score, "
+                        "final_grade = :grade "
+                        "WHERE student_id = :id");
 
-    if (!loadStudents())
-        return;
+                    query.bindValue(":score", newScore);
+                    query.bindValue(":grade", newGrade);
+                    query.bindValue(":id", studentId);
 
-    QMessageBox::information(
-        this, "수정 완료",
-        "총점과 최종성적이 수정되었습니다.");
+                    if (!query.exec()) {
+                        showMessage(this, QMessageBox::Warning,
+                            "수정 실패",
+                            query.lastError().text());
+                        return;
+                    }
+
+                    if (query.numRowsAffected() != 1) {
+                        showMessage(this, QMessageBox::Warning,
+                            "수정 실패",
+                            "학생 정보를 수정하지 못했습니다.");
+                        loadStudents();
+                        return;
+                    }
+
+                    if (!loadStudents())
+                        return;
+
+                    showMessage(this, QMessageBox::Information,
+                        "수정 완료",
+                        "총점과 최종성적이 수정되었습니다.");
+                });
+
+            gradeDialog->open();
+        });
+
+    scoreDialog->open();
 }
 
-//(+)특정 학생 조회 후 전체 조회 가능하도록 수정
+// 9. 전체 조회
+
 void MainWindow::showAllStudents()
 {
     loadStudents();
