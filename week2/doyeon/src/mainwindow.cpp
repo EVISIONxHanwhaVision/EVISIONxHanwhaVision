@@ -438,6 +438,3 @@ bool MainWindow::loadConcepts(){
 
     return true;
 }
-
-
-
