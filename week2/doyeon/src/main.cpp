@@ -1,6 +1,6 @@
 #include "mainwindow.h"
-#include <QApplication>
 #include "KoreanFont.h"
+#include <QApplication>
 
 int main(int argc, char *argv[])
 {
