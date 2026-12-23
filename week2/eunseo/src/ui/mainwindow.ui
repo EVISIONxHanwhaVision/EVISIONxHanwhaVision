@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1100</width>
+    <height>700</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>StudyPlanner</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <property name="spacing">
+     <number>12</number>
+    </property>
+    <property name="leftMargin">
+     <number>22</number>
+    </property>
+    <property name="topMargin">
+     <number>22</number>
+    </property>
+    <property name="rightMargin">
+     <number>22</number>
+    </property>
+    <property name="bottomMargin">
+     <number>22</number>
+    </property>
+    <item>
+     <layout class="QHBoxLayout" name="headerLayout" stretch="0,0,1,0,2,0">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="brandIcon">
+        <property name="text">
+         <string/>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="titleLabel">
+        <property name="text">
+         <string>StudyPlanner</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="headerSpacer">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>16</width>
+          <height>16</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="progressButton">
+        <property name="text"><string>진행 중인 과제</string></property>
+        <property name="toolTip"><string>모든 날짜의 진행 중인 과제를 마감순으로 보기</string></property>
+        <property name="checkable"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="searchLineEdit">
+        <property name="minimumSize">
+         <size>
+          <width>220</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>300</width>
+          <height>40</height>
+         </size>
+        </property>
+        <property name="placeholderText">
+         <string>과제 및 일정 제목 검색</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="searchButton">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>36</height>
+         </size>
+        </property>
+        <property name="text">
+         <string>검색</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QFrame" name="overduePanel">
+      <layout class="QHBoxLayout" name="overdueLayout">
+       <property name="spacing"><number>10</number></property>
+       <property name="leftMargin"><number>16</number></property>
+       <property name="topMargin"><number>6</number></property>
+       <property name="rightMargin"><number>10</number></property>
+       <property name="bottomMargin"><number>6</number></property>
+       <item><widget class="QLabel" name="overdueLabel">
+        <property name="text"><string>기한 초과</string></property>
+       </widget></item>
+       <item><layout class="QHBoxLayout" name="overdueItems"/></item>
+       <item><widget class="QPushButton" name="moreOverdue">
+        <property name="text"><string>다음 ›</string></property>
+        <property name="accessibleName"><string>기한 초과 과제 더 보기</string></property>
+       </widget></item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QFrame" name="deadlinePanel">
+      <layout class="QHBoxLayout" name="deadlineLayout">
+       <property name="spacing"><number>10</number></property>
+       <property name="leftMargin"><number>16</number></property>
+       <property name="topMargin"><number>8</number></property>
+       <property name="rightMargin"><number>10</number></property>
+       <property name="bottomMargin"><number>8</number></property>
+       <item>
+        <widget class="QLabel" name="deadlineLabel">
+         <property name="text"><string>마감 임박</string></property>
+         <property name="toolTip"><string>72시간 이내에 마감하는 미완료 과제</string></property>
+        </widget>
+       </item>
+       <item><layout class="QHBoxLayout" name="deadlineItems"/></item>
+       <item>
+        <widget class="QPushButton" name="moreDeadlines">
+         <property name="text"><string>다음 ›</string></property>
+         <property name="accessibleName"><string>다음 마감 과제 보기</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout" stretch="3,2">
+      <property name="spacing">
+       <number>16</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QFrame" name="monthPanel">
+        <layout class="QVBoxLayout" name="calendarLayout">
+         <property name="spacing">
+          <number>14</number>
+         </property>
+         <property name="leftMargin">
+          <number>18</number>
+         </property>
+         <property name="topMargin">
+          <number>18</number>
+         </property>
+         <property name="rightMargin">
+          <number>18</number>
+         </property>
+         <property name="bottomMargin">
+          <number>18</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="monthToolbar">
+           <property name="spacing">
+            <number>6</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="monthLabel">
+             <property name="text">
+              <string>2026년 12월</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="monthSpacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>16</width>
+               <height>16</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="todayButton">
+             <property name="text">
+              <string>오늘</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="previousButton">
+             <property name="accessibleName">
+              <string>이전 달</string>
+             </property>
+             <property name="text">
+              <string>‹</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="nextButton">
+             <property name="accessibleName">
+              <string>다음 달</string>
+             </property>
+             <property name="text">
+              <string>›</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="PlannerCalendar" name="calendarWidget">
+           <property name="firstDayOfWeek">
+            <enum>Qt::DayOfWeek::Sunday</enum>
+           </property>
+           <property name="verticalHeaderFormat">
+            <enum>QCalendarWidget::VerticalHeaderFormat::NoVerticalHeader</enum>
+           </property>
+           <property name="navigationBarVisible">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="agendaPanel">
+        <layout class="QVBoxLayout" name="agendaLayout">
+         <property name="spacing">
+          <number>12</number>
+         </property>
+         <property name="leftMargin">
+          <number>18</number>
+         </property>
+         <property name="topMargin">
+          <number>18</number>
+         </property>
+         <property name="rightMargin">
+          <number>18</number>
+         </property>
+         <property name="bottomMargin">
+          <number>18</number>
+         </property>
+         <item>
+          <layout class="QHBoxLayout" name="dayBar">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="dayLabel">
+             <property name="text">
+              <string>선택한 날짜</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="daySpace">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>16</width>
+               <height>16</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="resetButton">
+             <property name="text">
+              <string>검색 닫기</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="filterLayout" stretch="1,0">
+           <item>
+          <widget class="QLabel" name="summaryLabel">
+           <property name="text">
+            <string>과제 0건 · 일정 0건</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+            <widget class="QComboBox" name="subjectFilter">
+             <property name="accessibleName"><string>과목별 필터</string></property>
+             <property name="toolTip"><string>오른쪽 목록에서 선택한 과목의 과제만 보기</string></property>
+             <property name="minimumSize"><size><width>112</width><height>0</height></size></property>
+             <property name="maximumSize"><size><width>146</width><height>40</height></size></property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="addLayout">
+           <property name="spacing">
+            <number>10</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QPushButton" name="addTaskButton">
+             <property name="text">
+              <string>+  과제 추가</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="addEventButton">
+             <property name="text">
+              <string>+  일정 추가</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QScrollArea" name="scheduleScroll">
+           <property name="frameShape">
+            <enum>QFrame::Shape::NoFrame</enum>
+           </property>
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="scheduleListWidget">
+            <layout class="QVBoxLayout" name="rowsLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>PlannerCalendar</class>
+   <extends>QCalendarWidget</extends>
+   <header>src/ui/plannercalendar.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
