@@ -179,17 +179,25 @@ void MainWindow::showDetail(){
     }
 }
 
-bool MainWindow::openConceptDialog(Concept &c, bool isEdit){
-    QDialog dialog(this);
 
-    dialog.setWindowTitle(isEdit ? "철학 개념 수정":"철학 개념 등록");
+void MainWindow::openConceptDialog(
+    Concept c,
+    bool isEdit,
+    std::function<void(Concept)> onSaved){
 
-    dialog.resize(500,450);
+    QDialog *dialog = new QDialog(this);
 
-    QVBoxLayout *layout = new QVBoxLayout(&dialog);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    dialog->setWindowTitle(
+        isEdit ? "철학 개념 수정" : "철학 개념 등록");
+
+    dialog->resize(500, 450);
+
+    QVBoxLayout *layout = new QVBoxLayout(dialog);
     QFormLayout *form = new QFormLayout();
 
-    //입력 위젯 생성
+    // 입력 위젯 생성
     QLineEdit *nameEdit = new QLineEdit(c.name);
     QLineEdit *englishEdit = new QLineEdit(c.englishName);
     QLineEdit *philosopherEdit = new QLineEdit(c.philosopher);
@@ -202,12 +210,13 @@ bool MainWindow::openConceptDialog(Concept &c, bool isEdit){
     QComboBox *categoryEdit = new QComboBox();
 
     categoryEdit->addItems({
-        "인식론", "형이상학", "윤리학", "논리학", "정치철학", "미학", "기타"
+        "인식론", "형이상학", "윤리학",
+        "논리학", "정치철학", "미학", "기타"
     });
 
     categoryEdit->setCurrentText(c.category);
 
-    //입력 위젯 배치
+    // 입력 위젯 배치
     form->addRow("개념명", nameEdit);
     form->addRow("영문명", englishEdit);
     form->addRow("철학 분야", categoryEdit);
@@ -218,48 +227,53 @@ bool MainWindow::openConceptDialog(Concept &c, bool isEdit){
 
     layout->addLayout(form);
 
-    //저장 및 취소 버튼
+    // 저장 및 취소 버튼
     QDialogButtonBox *buttons = new QDialogButtonBox(
-        QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+        QDialogButtonBox::Save |
+        QDialogButtonBox::Cancel);
 
     buttons->button(QDialogButtonBox::Save)->setText("저장");
     buttons->button(QDialogButtonBox::Cancel)->setText("취소");
+
     layout->addWidget(buttons);
 
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, [&](){
-        //필수 입력값 검사
+    // 저장 버튼
+    connect(buttons, &QDialogButtonBox::accepted,
+            dialog, [=]() mutable {
+
         if(nameEdit->text().trimmed().isEmpty() ||
-            definitionEdit->toPlainText().trimmed().isEmpty()){
-            QMessageBox::warning(
-                &dialog, "입력 오류", "개념명과 개념 정의를 입력하세요.");
+           definitionEdit->toPlainText().trimmed().isEmpty()){
+
+            showMessage("입력 오류",
+                        "개념명과 개념 정의를 입력하세요.");
             return;
         }
-        dialog.accept();
+
+        c.name = nameEdit->text().trimmed();
+        c.englishName = englishEdit->text().trimmed();
+        c.category = categoryEdit->currentText();
+        c.philosopher = philosopherEdit->text().trimmed();
+        c.definition = definitionEdit->toPlainText().trimmed();
+        c.question = questionEdit->text().trimmed();
+        c.relatedConcepts = relatedEdit->text().trimmed();
+
+        onSaved(c);
+
+        dialog->accept();
     });
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
-    //취소한 경우
-    if(dialog.exec() != QDialog::Accepted){
-        return false;
-    }
+    // 취소 버튼
+    connect(buttons, &QDialogButtonBox::rejected,
+            dialog, &QDialog::reject);
 
-    //입력값 저장
-    c.name=nameEdit->text().trimmed();
-    c.englishName = englishEdit->text().trimmed();
-    c.category = categoryEdit->currentText();
-    c.philosopher = philosopherEdit->text().trimmed();
-    c.definition = definitionEdit->toPlainText().trimmed();
-    c.question = questionEdit->text().trimmed();
-    c.relatedConcepts = relatedEdit->text().trimmed();
-
-    return true;
+    dialog->open();
 }
+
 
 //등록 기능 구현
 void MainWindow::addConcept(){
     Concept c{};
 
-    //중복되지 않는 id 생성
     int maxId = 0;
 
     for(const Concept &item : concepts){
@@ -270,95 +284,131 @@ void MainWindow::addConcept(){
 
     c.id = maxId + 1;
 
-    //등록 창 실행
-    if (openConceptDialog(c, false)){
-        concepts.append(c);
+    openConceptDialog(c, false, [this](Concept saved){
+
+        concepts.append(saved);
         saveConcepts();
 
-        //새로 등록한 개념이 보이게 검색 초기화
         ui->searchEdit->clear();
         ui->categoryCombo->setCurrentIndex(0);
+
         refreshList();
 
-        //등록한 개념 선택
         ui->conceptList->setCurrentRow(
-            ui->conceptList->count()-1);
+            ui->conceptList->count() - 1);
 
-        QMessageBox::information(
-            this, "등록 완료", "새로운 철학 개념이 등록되었습니다.");
-    }
+        showMessage("등록 완료",
+                    "새로운 철학 개념이 등록되었습니다.");
+    });
 }
+
 
 //수정 기능
 void MainWindow::editConcept(){
     QListWidgetItem *item = ui->conceptList->currentItem();
 
     if(!item){
-        QMessageBox::warning(
-            this, "선택 오류", "수정할 개념을 선택하세요");
+        showMessage("선택 오류",
+                    "수정할 개념을 선택하세요.");
         return;
     }
 
     int id = item->data(Qt::UserRole).toInt();
 
-    for(Concept &c : concepts){
+    for(const Concept &c : concepts){
         if(c.id == id){
-            if (openConceptDialog(c, true)){
+
+            openConceptDialog(c, true,
+                              [this, id](Concept saved){
+
+                for(Concept &target : concepts){
+                    if(target.id == id){
+                        target = saved;
+                        break;
+                    }
+                }
+
                 saveConcepts();
                 refreshList();
 
-                //수정한 개념 다시 선택
-                for(int i=0; i<ui->conceptList->count(); i++){
-                    if(ui->conceptList->item(i)->data(Qt::UserRole).toInt() == id){
+                // 수정한 개념 다시 선택
+                for(int i = 0;
+                    i < ui->conceptList->count(); i++){
+
+                    if(ui->conceptList->item(i)
+                           ->data(Qt::UserRole).toInt() == id){
+
                         ui->conceptList->setCurrentRow(i);
                         break;
                     }
                 }
-                QMessageBox::information(
-                    this, "수정 완료", "철학 개념이 수정되었습니다.");
-            }
+
+                showMessage("수정 완료",
+                            "철학 개념이 수정되었습니다.");
+            });
+
             return;
         }
     }
 }
+
 
 //삭제 기능
 void MainWindow::deleteConcept(){
     QListWidgetItem *item = ui->conceptList->currentItem();
 
     if(!item){
-        QMessageBox::warning(
-            this, "선택 오류", "삭제할 개념을 선택하세요.");
+        showMessage("선택 오류",
+                    "삭제할 개념을 선택하세요.");
         return;
     }
 
     int id = item->data(Qt::UserRole).toInt();
 
-    //삭제 여부 확인
-    auto answer = QMessageBox::question(
-        this, "삭제 확인",
-        QString("'%1' 개념을 삭제하시겠습니까?").arg(item->text()),
-        QMessageBox::Yes | QMessageBox::No,
-        QMessageBox::No
-    );
+    QMessageBox *box = new QMessageBox(this);
 
-    if(answer!=QMessageBox::Yes){
-        return;
-    }
+    box->setWindowTitle("삭제 확인");
 
-    for(int i = 0; i<concepts.size(); i++){
-        if(concepts[i].id == id){
-            concepts.removeAt(i);
-            saveConcepts();
-            refreshList();
-            QMessageBox::information(
-                this, "삭제 완료", "철학 개념이 삭제되었습니다.");
+    box->setText(
+        QString("'%1' 개념을 삭제하시겠습니까?")
+            .arg(item->text()));
+
+    box->setStandardButtons(
+        QMessageBox::Yes | QMessageBox::No);
+
+    box->setDefaultButton(QMessageBox::No);
+
+    box->setAttribute(Qt::WA_DeleteOnClose);
+
+    connect(box, &QMessageBox::finished,
+            this, [this, id](int result){
+
+        if(result != QMessageBox::Yes){
             return;
         }
-    }
+
+        for(int i = 0; i < concepts.size(); i++){
+            if(concepts[i].id == id){
+
+                concepts.removeAt(i);
+
+                saveConcepts();
+                refreshList();
+
+                showMessage("삭제 완료",
+                            "철학 개념이 삭제되었습니다.");
+                return;
+            }
+        }
+    });
+
+    box->open();
 }
 
 void MainWindow::saveConcepts(){
+    #ifdef Q_OS_WASM
+    return;
+    #else
     QJsonArray array;
 
     for(const Concept &c : concepts){
@@ -391,12 +441,18 @@ void MainWindow::saveConcepts(){
         }
     }
 
-    QMessageBox::warning(this, "저장 오류",
-                         "개념을 저장하지 못했습니다.");
+        showMessage("저장 오류",
+                "개념을 저장하지 못했습니다.");
+
+    #endif
 }
 
-
 bool MainWindow::loadConcepts(){
+
+#ifdef Q_OS_WASM
+    return false;
+#else
+
     QString path = QStandardPaths::writableLocation(
         QStandardPaths::AppDataLocation);
 
@@ -437,4 +493,19 @@ bool MainWindow::loadConcepts(){
     }
 
     return true;
+
+#endif
 }
+
+void MainWindow::showMessage(const QString &title,
+                             const QString &message){
+    QMessageBox *box = new QMessageBox(this);
+
+    box->setWindowTitle(title);
+    box->setText(message);
+    box->setStandardButtons(QMessageBox::Ok);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+
+    box->open();
+}
+
