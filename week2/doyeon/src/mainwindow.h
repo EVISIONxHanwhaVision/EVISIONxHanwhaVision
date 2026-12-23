@@ -5,6 +5,8 @@
 #include <QString>
 #include <QVector>
 
+#include <functional>
+
 QT_BEGIN_NAMESPACE
 namespace Ui{
 class MainWindow;
@@ -41,7 +43,13 @@ private:
     void editConcept();
     void deleteConcept();
 
-    bool openConceptDialog(Concept &c, bool isEdit);
+    void openConceptDialog(
+    Concept c,
+    bool isEdit,
+    std::function<void(Concept)> onSaved
+    );
+
+    void showMessage(const QString &title, const QString &message);
 
     void saveConcepts();
     bool loadConcepts();
