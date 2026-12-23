@@ -4,7 +4,6 @@
 #include <QMainWindow>
 #include <QString>
 #include <QVector>
-
 #include <functional>
 
 QT_BEGIN_NAMESPACE
