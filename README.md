@@ -3,8 +3,7 @@
 > EVI$ION x 한화비전 스터디 및 프로젝트
 > C · C++ · Qt · Linux · Raspberry Pi
 
-9주 동안 엣지 디바이스 개발 기초를 함께 공부하고, 이어서 4주 동안 팀 프로젝트를 진행합니다.
-이 레포는 **스터디 기간에는 깃허브 실습용**으로, **프로젝트 기간에는 실제 협업용**으로 사용합니다.
+9주 동안 엣지 디바이스 개발 기초를 함께 공부하고, 이어서 4주 동안 팀 프로젝트를 진행합니다.이 레포는 스터디 전용입니다. 주차별 자료와 과제 제출에만 사용하고, 팀 프로젝트는 EVISIONxHanwhaVision 조직에 별도 레포를 만들어 진행합니다.
 
 ---
 
@@ -14,8 +13,8 @@
 |:---:|:---|
 | 0주차 | Git & GitHub (선택) |
 | 1주차 | C/C++ |
-| 2주차 | Qt |
 | – | 기말고사 기간 (2주) |
+| 2주차 | Qt |
 | 3주차 | 리눅스 |
 | 4주차 | 리눅스 |
 | 5주차 | 라즈베리파이 |
@@ -32,7 +31,7 @@
 ## 📌 규칙
 
 - 늦은 제출은 **하루까지 1번** 봐드립니다.
-- 그 이후 늦은 제출이나 미제출은 **경고 1회**입니다.
+- 미제출은 **경고 1회**입니다.
 - **경고 2회**가 되면 PM 회의를 거쳐 **퇴출 또는 추가 과제**를 결정합니다.
 
 ---
@@ -40,26 +39,71 @@
 ## 📁 레포 구조
 
 ```
-Evision-HV/
+EVISIONxHanwhaVision/
 ├── README.md
-├── assignments/       # 주차별 과제 제출 (브랜치에 푸시하면 자동 검사)
-│   ├── _common/       #   공통 파일 (웹 빌드용 한글 폰트)
-│   ├── _template/     #   과제 시작용 템플릿
-│   └── week2-qt/      #   2주차 Qt 과제 → 제출 방법은 폴더 안 README 참고
-├── practice/          # 0주차 Git 실습용 폴더
-└── project/           # 9주차~ 팀 프로젝트 (추후 생성)
+├── week2/                 # 2주차 Qt
+│   ├── README.md          #   과제 안내
+│   └── 영문이름/          #   개인 제출 폴더
+├── week3/                 # 3주차 리눅스
+│   ├── README.md          #   과제 안내
+│   ├── GUIDE-*.md, up.sh, example/   # 실습 자료
+│   └── 영문이름/          #   개인 제출 폴더
+├── weekN/                 # 이후 주차도 같은 구조
+├── assignments/           # Qt 공통 파일 (⚠️ 과제를 제출하는 곳이 아닙니다)
+│   ├── _common/           #   웹 빌드용 한글 폰트
+│   └── _template/         #   Qt 과제 시작용 템플릿
+└── .github/               # 자동 검사 (수정 금지)
 ```
 
 ---
 
 ## 📝 과제 제출 방법
 
-1. `주차폴더/본인이름` 브랜치를 만듭니다. (예: `week2-qt/hyeseon`)
-2. `assignments/주차폴더/본인이름/` 폴더에 과제를 넣고 **본인 브랜치에 푸시**합니다. main에는 머지하지 않습니다.
-3. Actions 검사가 모두 ✅ 이면 제출 완료입니다. 웹에서 바로 실행되는 링크가 생깁니다.
+**브랜치 이름과 폴더 경로를 똑같이 `week주차/영문이름`으로** 맞추면 됩니다.
 
-- 자세한 방법: [assignments/week2-qt/README.md](assignments/week2-qt/README.md)
-- 전체 제출 목록: https://chohyunkang.github.io/Evision-HV/
+| | 형식 | 예시 |
+|---|---|---|
+| 브랜치 | `week주차/영문이름` | `week3/hyeseon` |
+| 제출 폴더 | `week주차/영문이름/` | `week3/hyeseon/` |
+
+> 2주차만 예외로 브랜치 이름이 `week2-qt/영문이름`입니다. 폴더는 `week2/영문이름/`으로 같은 규칙입니다.
+> Actions 자동 검사(빌드, 웹 배포)도 2주차 Qt 과제에만 있습니다. 자세한 내용은 [2주차 안내](week2/README.md)를 참고하세요.
+> 영문이름은 매주 같은 것을 써 주세요. 제출 현황 페이지가 이 이름으로 제출자를 찾습니다.
+
+**1. 최신 main에서 내 브랜치 만들기**
+
+```bash
+git switch main
+git pull
+git switch -c week3/영문이름
+```
+
+**2. 내 폴더에 과제를 넣고 푸시하기**
+
+```bash
+git add week3/영문이름
+git commit -m "week3 과제 - 영문이름"
+git push -u origin week3/영문이름
+```
+
+**3. main으로 Pull Request 올리기**: **직접 머지하지 마세요.** 마감 후 PM이 일괄 머지합니다.
+
+- 내 폴더 밖의 파일은 수정하지 않습니다.
+- 주차별 과제 내용: [2주차](week2/README.md) · [3주차](week3/README.md)
+- 전체 제출 현황: https://evisionxhanwhavision.github.io/EVISIONxHanwhaVision/
+
+<details>
+<summary>GitHub 웹에서 파일을 올리는 경우</summary>
+
+1. 레포 첫 화면의 브랜치 메뉴(`main`)를 눌러 `week3/영문이름`을 입력하고 **Create branch**를 누릅니다.
+2. 그 브랜치에서 **Add file → Upload files**를 누르고, 내 컴퓨터에서 `week3/영문이름` 폴더 구조로 만든 **`week3` 폴더째** 끌어다 놓습니다.
+3. **Commit directly to the `week3/영문이름` branch**를 선택하고 커밋합니다.
+
+main에서 바로 올리면 `아이디-patch-1` 같은 브랜치가 만들어져 제출 현황에 잡히지 않습니다.
+
+</details>
+
+---
 
 ---
 
