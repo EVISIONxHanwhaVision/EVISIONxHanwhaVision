@@ -1,15 +1,18 @@
-"""4주차 채팅 서버 검사. 사용법: python3 chat_test.py 과제폴더"""
-import os, signal, subprocess, sys, threading, time
+import os, re, signal, subprocess, sys, threading, time
+from pathlib import Path
 
 PORT = "9000"
+FORBIDDEN = {
+    "스레드": r"\b(pthread_create|thrd_create|CLONE_THREAD|CLONE_VM)\b|#\s*pragma\s+omp\b",
+    "공유 메모리": r"\b(shmget|shmat|shm_open|memfd_create|MAP_SHARED|MAP_SHARED_VALIDATE)\b",
+}
+IGNORE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.S)
 procs = []
 
 
 class Proc:
-    """프로그램을 실행하고 출력을 계속 모아 둔다."""
     def __init__(self, name, *cmd):
         self.name, self.out = name, ""
-        # stdbuf -oL: 파이프로 연결해도 printf 출력이 줄 단위로 바로 나오게 함
         self.p = subprocess.Popen(["stdbuf", "-oL", *cmd], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   start_new_session=True)
@@ -26,7 +29,6 @@ class Proc:
 
 
 def check(title, condition, timeout=5):
-    """condition이 timeout초 안에 참이 되면 통과."""
     end = time.time() + timeout
     while not (ok := condition()) and time.time() < end:
         time.sleep(0.1)
@@ -45,10 +47,28 @@ def listening():
 
 
 def children(server):
-    """server의 자식 프로세스 STAT 목록. 예) ['S', 'S', 'Z']"""
     out = subprocess.run(["ps", "--ppid", str(server.p.pid), "-o", "stat="],
                          capture_output=True, text=True).stdout
     return out.split()
+
+
+def find_forbidden(folder):
+    for path in sorted(Path(folder).rglob("*")):
+        if path.suffix not in (".c", ".h") or not path.is_file():
+            continue
+        code = path.read_text(encoding="utf-8", errors="replace")
+        code = IGNORE.sub(lambda m: " " + "\n" * m[0].count("\n"), code)
+        for no, line in enumerate(code.split("\n"), 1):
+            for kind, pattern in FORBIDDEN.items():
+                if m := re.search(pattern, line):
+                    yield path.as_posix(), no, kind, m[0]
+
+
+def check_forbidden(folder):
+    found = list(find_forbidden(folder))
+    for path, no, kind, name in found:
+        print(f"::error file={path},line={no}::{kind} 사용 금지: {name} (fork()와 파이프로 구현해 주세요)")
+    check("스레드/공유 메모리 미사용", lambda: not found, timeout=0)
 
 
 def main(folder, host):
@@ -76,27 +96,26 @@ def main(folder, host):
     before = len(children(server))
 
     marks = {c: len(c.out) for c in (alice, bob)}
-    carol.p.stdin.close()  # Ctrl+D
+    carol.p.stdin.close()
     for c, mark in marks.items():
         check(f"carol 퇴장 알림이 {c.name}에게 도착", lambda: "carol" in c.out[mark:])
     check("퇴장한 자식 프로세스 정리 (좀비 없음)",
           lambda: len(children(server)) == before - 1
           and not any(s.startswith("Z") for s in children(server)))
 
-    # SIGCHLD 때문에 select()/accept()가 EINTR로 끊겨 서버가 죽는 실수를 잡는다
     talk(alice, [bob], "still-alive")
     join("dave")
 
 
 if __name__ == "__main__":
     folder = os.path.abspath(sys.argv[1])
-    # 127.0.0.1이 아닌 실제 IP로 접속해, 외부 접속이 되는 서버인지 확인
     host = subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.split()[0]
     try:
+        check_forbidden(sys.argv[1])
         main(folder, host)
         print("🎉 필수 기능 통과")
     except (AssertionError, OSError) as e:
-        print(f"::error::채팅 검사 실패: {e}")
+        print(f"::error::검사 실패: {e}")
         for p in procs:
             print(f"----- {p.name} 출력 -----\n{p.out}")
         sys.exit(1)
