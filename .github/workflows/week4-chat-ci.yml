@@ -1,4 +1,3 @@
-# 4주차 검사: week4/이름 브랜치에 푸시할 때마다 자동으로 돌아갑니다.
 name: 4주차 채팅 서버 검사
 
 on:
@@ -16,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      DIR: ${{ github.ref_name }} # 브랜치 이름 = 제출 폴더
+      DIR: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +43,7 @@ jobs:
       - name: 컴파일
         run: |
           cd "$DIR"
-          rm -f server client # 실수로 올린 실행 파일은 쓰지 않음
+          rm -f server client
           if [ -f Makefile ]; then
             make server client
           else
