@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>820</width><height>560</height></rect>
+  </property>
+  <property name="minimumSize">
+   <size><width>700</width><height>460</height></size>
+  </property>
+  <property name="windowTitle">
+   <string>보안 취약점 관리</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <property name="leftMargin"><number>18</number></property>
+    <property name="topMargin"><number>16</number></property>
+    <property name="rightMargin"><number>18</number></property>
+    <property name="bottomMargin"><number>16</number></property>
+    <property name="spacing"><number>12</number></property>
+    <item>
+     <widget class="QLabel" name="titleLabel">
+      <property name="font">
+       <font><pointsize>17</pointsize><bold>true</bold></font>
+      </property>
+      <property name="text"><string>보안 취약점 관리</string></property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QGroupBox" name="editGroup">
+      <property name="title"><string>취약점 정보</string></property>
+      <layout class="QVBoxLayout" name="editLayout">
+       <item>
+        <layout class="QGridLayout" name="inputLayout">
+         <property name="horizontalSpacing"><number>12</number></property>
+         <property name="verticalSpacing"><number>8</number></property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="nameLabel">
+           <property name="text"><string>취약점명</string></property>
+           <property name="buddy"><cstring>nameEdit</cstring></property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QLineEdit" name="nameEdit">
+           <property name="placeholderText"><string>예: SQL Injection</string></property>
+          </widget>
+         </item>
+         <item row="0" column="2">
+          <widget class="QLabel" name="systemLabel">
+           <property name="text"><string>대상 시스템</string></property>
+           <property name="buddy"><cstring>systemEdit</cstring></property>
+          </widget>
+         </item>
+         <item row="0" column="3">
+          <widget class="QLineEdit" name="systemEdit">
+           <property name="placeholderText"><string>예: 웹 서버</string></property>
+          </widget>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="severityLabel">
+           <property name="text"><string>위험도</string></property>
+           <property name="buddy"><cstring>severityCombo</cstring></property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QComboBox" name="severityCombo">
+           <item><property name="text"><string>High</string></property></item>
+           <item><property name="text"><string>Medium</string></property></item>
+           <item><property name="text"><string>Low</string></property></item>
+          </widget>
+         </item>
+         <item row="1" column="2">
+          <widget class="QLabel" name="statusLabel">
+           <property name="text"><string>조치 상태</string></property>
+           <property name="buddy"><cstring>statusCombo</cstring></property>
+          </widget>
+         </item>
+         <item row="1" column="3">
+          <widget class="QComboBox" name="statusCombo">
+           <item><property name="text"><string>미조치</string></property></item>
+           <item><property name="text"><string>조치 중</string></property></item>
+           <item><property name="text"><string>완료</string></property></item>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="actionLayout">
+         <item>
+          <spacer name="buttonSpacer">
+           <property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="addButton">
+           <property name="minimumSize"><size><width>80</width><height>30</height></size></property>
+           <property name="text"><string>등록</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="editButton">
+           <property name="minimumSize"><size><width>80</width><height>30</height></size></property>
+           <property name="text"><string>수정</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="deleteButton">
+           <property name="minimumSize"><size><width>80</width><height>30</height></size></property>
+           <property name="text"><string>삭제</string></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="searchLayout">
+      <item>
+       <widget class="QLabel" name="listLabel">
+        <property name="font"><font><pointsize>11</pointsize><bold>true</bold></font></property>
+        <property name="text"><string>취약점 목록</string></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="searchSpacer">
+        <property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="searchEdit">
+        <property name="minimumSize"><size><width>220</width><height>0</height></size></property>
+        <property name="placeholderText"><string>취약점명 또는 시스템 검색</string></property>
+        <property name="clearButtonEnabled"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="searchButton">
+        <property name="minimumSize"><size><width>60</width><height>0</height></size></property>
+        <property name="text"><string>검색</string></property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTableWidget" name="tableWidget">
+      <property name="editTriggers"><set>QAbstractItemView::EditTrigger::NoEditTriggers</set></property>
+      <property name="alternatingRowColors"><bool>true</bool></property>
+      <property name="selectionMode"><enum>QAbstractItemView::SelectionMode::SingleSelection</enum></property>
+      <property name="selectionBehavior"><enum>QAbstractItemView::SelectionBehavior::SelectRows</enum></property>
+      <property name="rowCount"><number>0</number></property>
+      <property name="columnCount"><number>4</number></property>
+      <attribute name="horizontalHeaderDefaultSectionSize"><number>170</number></attribute>
+      <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+      <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+      <column><property name="text"><string>취약점명</string></property></column>
+      <column><property name="text"><string>대상 시스템</string></property></column>
+      <column><property name="text"><string>위험도</string></property></column>
+      <column><property name="text"><string>조치 상태</string></property></column>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <tabstops>
+  <tabstop>nameEdit</tabstop>
+  <tabstop>systemEdit</tabstop>
+  <tabstop>severityCombo</tabstop>
+  <tabstop>statusCombo</tabstop>
+  <tabstop>addButton</tabstop>
+  <tabstop>editButton</tabstop>
+  <tabstop>deleteButton</tabstop>
+  <tabstop>searchEdit</tabstop>
+  <tabstop>searchButton</tabstop>
+  <tabstop>tableWidget</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>
