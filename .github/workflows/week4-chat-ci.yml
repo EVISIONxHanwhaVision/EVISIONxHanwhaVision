@@ -1,0 +1,55 @@
+name: 4주차 채팅 서버 검사
+
+on:
+  push:
+    branches:
+      - "week4/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chat:
+    name: 규칙 확인 + 빌드 + 채팅 테스트
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      DIR: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 제출 규칙 확인
+        run: |
+          if [[ ! "$DIR" =~ ^week4/[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::브랜치 이름은 'week4/영문이름' 이어야 합니다. (현재: $DIR)"
+            exit 1
+          fi
+          for f in server.c client.c; do
+            if [ ! -f "$DIR/$f" ]; then
+              echo "::error::$DIR/$f 가 없습니다."
+              exit 1
+            fi
+          done
+          OUTSIDE=$(git diff --name-only origin/main...HEAD -- . ":(exclude)$DIR")
+          if [ -n "$OUTSIDE" ]; then
+            echo "::error::본인 폴더($DIR) 밖의 파일이 바뀌었습니다."
+            echo "$OUTSIDE"
+            exit 1
+          fi
+
+      - name: 컴파일
+        run: |
+          cd "$DIR"
+          rm -f server client
+          if [ -f Makefile ]; then
+            make server client
+          else
+            gcc -Wall -o server server.c
+            gcc -Wall -o client client.c
+          fi
+
+      - name: 채팅 테스트
+        run: python3 .github/scripts/chat_test.py "$DIR"
